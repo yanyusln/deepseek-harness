@@ -1,0 +1,64 @@
+- id: workflow-plan-templates
+  name: cordis:workflowPlan
+  config:
+    allowedModels:
+      - provider: ollama-local
+        model: qwen3.5:4b
+    nodeTemplates:
+      - name: seven-facts
+        type: facts.list
+        version: 1
+        slots:
+          topic: seven
+      - name: short-summary
+        type: custom.summary
+        version: 2
+        slots: {}
+        definition:
+          type: custom.summary
+          version: 2
+          promptTemplate: 'Summarize {{pick}}: {{why}}.'
+          outputSchema:
+            type: object
+            properties:
+              text:
+                type: string
+            required: [text]
+            additionalProperties: false
+          defaultProvider: ollama-local
+          defaultModel: qwen3.5:4b
+          defaultPhase: Custom summary
+          status: ready
+    codeNodes:
+      - type: custom.code
+        version: 1
+        coordinates:
+          package: '@example/nodes'
+          export: CodeNode
+        checksum: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+        enabled: false
+    workflowTemplates:
+      - name: facts-pick-summary
+        nodes:
+          - id: facts
+            type: facts.list
+            version: 1
+            template: seven-facts
+          - id: pick
+            type: verdict
+            version: 1
+          - id: summary
+            type: custom.summary
+            version: 2
+            template: short-summary
+        edges:
+          - from: facts
+            to: pick
+            as: facts
+          - from: pick
+            to: summary
+            as: pick
+          - from: pick
+            to: summary
+            as: why
+        emit: [summary]

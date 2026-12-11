@@ -62,6 +62,31 @@ afterEach(() => {
 })
 
 describe('shared config schema catalog', () => {
+  it.each([false, true])('walks transformed input schemas and rejects undeclared fields (invalid=%s)', (invalid) => {
+    const { root, write } = fixture()
+    write('packages/test/provider/src/index.ts', `
+import Schema from '@deepseek-ai/schemastery'
+export interface Config {
+  /** Provider switch. */
+  enabled: boolean
+  /** Nested provider settings. */
+  nested: {
+    /** Current setting. */
+    current: string
+  }
+}
+const Fields = Schema.object({
+  enabled: Schema.boolean(),
+  nested: Schema.transform(Schema.object({ current: Schema.string() ${invalid ? ', hidden: Schema.string()' : ''} }), value => value, true),
+})
+export const Config = Schema.transform(Fields, value => value, true)
+export function apply(ctx: unknown, config: Config): void {}
+`)
+    if (invalid) expect(() => collectConfigCatalog(root)).toThrow("schema validates key 'nested.hidden'")
+    else expect(new Set(collectConfigCatalog(root).find(entry => entry.pkg === '@test/provider')?.schemaKeys))
+      .toEqual(new Set(['enabled', 'nested', 'nested.current']))
+  })
+
   it.each([false, true])('checks imported object fields and spread overrides (invalid=%s)', (invalid) => {
     const { root, write } = fixture(`
 import Schema from '@deepseek-ai/schemastery'

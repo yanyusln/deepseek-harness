@@ -52,6 +52,7 @@ This table connects model-visible tool names to the plugin package and service s
 | `@deepseek-ai/dsh-tool-todo` | `todo_write` | `ctx.tools`, `owning Agent session` | `tool/call`, `todo/write`, `tool/result` | - | todo_write is session-owned state; UIs render the latest todo/write event as a checklist. `allowParallelInProgress` is required with no default, so the catalog states its choice: `true`, whose description invites several `in_progress` items. A deployment choosing `false` receives the same tool with a description asking for exactly one active task. |
 | `@deepseek-ai/dsh-experimental-tool-worktree` | `enter_worktree`, `exit_worktree` | `ctx.tools`, `ctx.worktrees`, `a calling Agent` | `tool/call`, `Git branch and checkout`, `workspace-root/change`, `tool/result` | - | Enabled through the Change requests & worktrees bundle on Web and Desktop; other profiles can select the standalone bundle. `enter_worktree` moves the Session into the worktree a name selects in the pool of the checkout it works in, creating a new branch and checkout from a pinned local commit under existing write permissions when none has that name. `exit_worktree` returns the Session to the checkout it came from; the branch and checkout remain. |
 | `@deepseek-ai/dsh-tool-workflow` | `workflow` | `ctx.tools`, `ctx.workflowEngine`, `ctx.systemPrompt`, `a calling Agent (exec.agent parents the script children)` | `tool/call`, `tool/result` | - | - |
+| `@deepseek-ai/dsh-tool-workflow-plan` | `workflow_plan`, `workflow_plan_generate` | `ctx.tools`, `ctx.workflowEngine`, `ctx.systemPrompt`, `a calling Agent (exec.agent parents the compiled serial children)` | `tool/call`, `tool/result` | - | - |
 | `@deepseek-ai/dsh-tool-workspace-dependencies` | `load_workspace_dependencies` | `ctx.tools` | `tool/call`, `tool/result` | - | - |
 | `@deepseek-ai/dsh-tool-web` | `web_fetch`, `web_search` | `ctx.tools`, `ctx.web`, `ctx.systemPrompt`, `ctx.agents` | `tool/call`, `tool/result` | - | web_search and web_fetch keep provider selection behind ctx.web so model-visible schemas stay stable across backend swaps. |
 
@@ -3079,6 +3080,158 @@ Misused hooks (bad arguments, unknown options, unsupported schemas, tripped caps
 ```
 
 Source: [`packages/workflow/tool-workflow/src/index.ts`](../packages/workflow/tool-workflow/src/index.ts)
+
+<a id="deepseek-aidsh-tool-workflow-plan"></a>
+
+## `@deepseek-ai/dsh-tool-workflow-plan`
+
+### `workflow_plan`
+
+Run a workflow by submitting a declarative Plan JSON object. Do not write JavaScript and do not submit a `script` field: the tool compiles your Plan into a fixed interpreter. Serial execution is the default; parallel waves are available only when the profile explicitly enables them.
+
+Plan fields:
+- `version`: fixed `1`.
+- `name`: short workflow name; `description`: optional one-line purpose.
+- `concurrency`: optional `serial` (default) or `parallel`; `parallel` runs independent nodes wave by wave and still waits for `inputs` dependencies. It requires profile opt-in with at least two distinct allowed model routes.
+- `nodes`: ordered array; serial mode runs one node at a time in array order.
+- Each node has `id`, `type`, `version`, optional `slots`, `inputs`, `onError`, `phase`, `label`, `provider`, `model`.
+- `inputs`: `{ "from": "<earlier node id>", "as": "<template variable>" }`. Only earlier nodes may be referenced.
+- `onError`: `abort` (default), `skip`, or `retry`.
+- `emit`: array of node ids to return.
+
+Available node types are `facts.list` v1, `verdict` v1 and `llm.text` v1. Prompt templates and output schemas come from the registry; never put raw schemas, prompt templates or code inside a node. Explicit `provider`/`model` routes are rejected unless the tool config allows them.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "plan": {
+      "type": "object",
+      "description": "The declarative Plan JSON object. Do not submit a JavaScript script.",
+      "additionalProperties": true
+    },
+    "run_in_background": {
+      "type": "boolean",
+      "description": "Run as a background job: return a job id immediately instead of waiting; the return value arrives with the completion notice."
+    }
+  },
+  "required": [
+    "plan"
+  ]
+}
+```
+
+Source: [`packages/workflow/tool-workflow-plan/src/index.ts`](../packages/workflow/tool-workflow-plan/src/index.ts)
+
+### `workflow_plan_generate`
+
+Generate one declarative workflow Plan JSON object for workflow_plan. Return only the Plan object matching the parameter schema: version, name, optional concurrency, nodes, emit. Choose node types from the schema enum and fill the required slots; do not write JavaScript and never include a `script` field. Use `concurrency:"parallel"` only when the profile has explicitly enabled parallel with at least two distinct allowed model routes; otherwise omit it or use `"serial"`. The registry supplies prompt templates, output schemas, and model routes. The returned Plan is normalized and can be passed unchanged to workflow_plan.
+
+Parallel concurrency is unavailable in this profile: omit `concurrency` or use `"serial"`.
+
+```json
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "name",
+    "nodes",
+    "emit"
+  ],
+  "properties": {
+    "version": {
+      "type": "integer",
+      "const": 1
+    },
+    "name": {
+      "type": "string"
+    },
+    "concurrency": {
+      "type": "string",
+      "enum": [
+        "serial"
+      ]
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "type",
+          "version"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "llm.text",
+              "facts.list",
+              "verdict"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "const": 1
+          },
+          "slots": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "instruction": {
+                "type": "string"
+              },
+              "topic": {
+                "type": "string"
+              },
+              "facts": {
+                "type": "string"
+              }
+            }
+          },
+          "inputs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "from",
+                "as"
+              ],
+              "properties": {
+                "from": {
+                  "type": "string"
+                },
+                "as": {
+                  "type": "string",
+                  "enum": [
+                    "instruction",
+                    "topic",
+                    "facts"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "emit": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
+```
+
+Source: [`packages/workflow/tool-workflow-plan/src/index.ts`](../packages/workflow/tool-workflow-plan/src/index.ts)
 
 <a id="deepseek-aidsh-tool-workspace-dependencies"></a>
 

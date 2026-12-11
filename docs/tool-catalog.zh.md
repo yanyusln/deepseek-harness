@@ -56,6 +56,7 @@
 | `@deepseek-ai/dsh-tool-todo` | `todo_write` | `ctx.tools`、`owning Agent session` | `tool/call`、`todo/write`、`tool/result` | - | todo_write 是会话所有的状态；UI 将最新的 todo/write 事件渲染为检查清单。`allowParallelInProgress` 是没有默认值的必填项，因此本目录明确选择 `true`，对应描述允许同时存在多个 `in_progress` 项。选择 `false` 的部署会获得同一工具，但描述会要求只能有 1 个活动任务。 |
 | `@deepseek-ai/dsh-experimental-tool-worktree` | `enter_worktree`, `exit_worktree` | `ctx.tools`, `ctx.worktrees`, `a calling Agent` | `tool/call`, `Git branch and checkout`, `workspace-root/change`, `tool/result` | - | 在 Web 和 Desktop 上通过变更请求与工作树组合包启用；其他 profile 可以选择独立组合包。`enter_worktree` 把 Session 移入名称在它所在检出的池中选中的工作树，没有同名工作树时在现有写权限下从固定的本地提交创建新分支与检出目录。`exit_worktree` 把 Session 送回它来自的检出目录；分支与检出目录保留。 |
 | `@deepseek-ai/dsh-tool-workflow` | `workflow` | `ctx.tools`、`ctx.workflowEngine`、`ctx.systemPrompt`、`a calling Agent (exec.agent parents the script children)` | `tool/call`、`tool/result` | - | - |
+| `@deepseek-ai/dsh-tool-workflow-plan` | `workflow_plan`、`workflow_plan_generate` | `ctx.tools`、`ctx.workflowEngine`、`ctx.systemPrompt`、`a calling Agent (exec.agent parents the compiled serial children)` | `tool/call`、`tool/result` | - | - |
 | `@deepseek-ai/dsh-tool-workspace-dependencies` | `load_workspace_dependencies` | `ctx.tools` | `tool/call`, `tool/result` | - | - |
 | `@deepseek-ai/dsh-tool-web` | `web_fetch`、`web_search` | `ctx.tools`、`ctx.web`、`ctx.systemPrompt`、`ctx.agents` | `tool/call`、`tool/result` | - | web_search 和 web_fetch 将提供方选择置于 ctx.web 之后，使模型可见 schema 在更换后端时保持稳定。 |
 
@@ -3086,6 +3087,158 @@ todo_write 是会话所有的状态；UI 将最新的 todo/write 事件渲染为
 ```
 
 来源：[`packages/workflow/tool-workflow/src/index.ts`](../packages/workflow/tool-workflow/src/index.ts)
+
+<a id="deepseek-aidsh-tool-workflow-plan"></a>
+
+## `@deepseek-ai/dsh-tool-workflow-plan`
+
+### `workflow_plan`
+
+通过提交声明式 Plan JSON 对象运行工作流。不要编写 JavaScript，也不要提交 `script` 字段：工具会把 Plan 编译到固定解释器中执行。默认串行执行；只有 profile 显式开启并行并授权至少两条不同的本地模型路由时，独立节点才可按波次并行执行。
+
+Plan 字段：
+- `version`：固定为 `1`。
+- `name`：简短的工作流名称；`description`：可选的单行用途说明。
+- `concurrency`：可选 `serial`（默认）或 `parallel`；`parallel` 按波次运行独立节点，仍会等待 `inputs` 依赖。它要求 profile 开启 opt-in 并授权至少两条不同的模型路由。
+- `nodes`：有序数组；串行模式一次只运行一个节点，运行顺序即数组顺序。
+- 每个节点有 `id`、`type`、`version`，以及可选的 `slots`、`inputs`、`onError`、`phase`、`label`、`provider`、`model`。
+- `inputs`：`{ "from": "<earlier node id>", "as": "<template variable>" }`。只能引用更早的节点。
+- `onError`：`abort`（默认）、`skip` 或 `retry`。
+- `emit`：要返回的节点 id 数组。
+
+可用节点类型为 `facts.list` v1、`verdict` v1 和 `llm.text` v1。提示词模板与输出 schema 来自注册表；不要在节点内放入原始 schema、提示词模板或代码。除非工具配置允许，否则显式 `provider`/`model` 路由会被拒绝。
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "plan": {
+      "type": "object",
+      "description": "The declarative Plan JSON object. Do not submit a JavaScript script.",
+      "additionalProperties": true
+    },
+    "run_in_background": {
+      "type": "boolean",
+      "description": "Run as a background job: return a job id immediately instead of waiting; the return value arrives with the completion notice."
+    }
+  },
+  "required": [
+    "plan"
+  ]
+}
+```
+
+来源：[`packages/workflow/tool-workflow-plan/src/index.ts`](../packages/workflow/tool-workflow-plan/src/index.ts)
+
+### `workflow_plan_generate`
+
+生成一个交给 `workflow_plan` 使用的声明式工作流 Plan JSON 对象。只返回与参数 schema 匹配的 Plan 对象：`version`、`name`、可选的 `concurrency`、`nodes`、`emit`。从 schema 枚举中选择节点类型并填写必需槽位；不要编写 JavaScript，也不要加入 `script` 字段。仅当 profile 显式开启并行并授权至少两条不同的模型路由时，才使用 `concurrency:"parallel"`；否则省略或使用 `"serial"`。注册表提供提示词模板、输出 schema 和模型路由。返回的 Plan 已规范化，可原样传给 `workflow_plan`。
+
+此 profile 中并行并发不可用：省略 `concurrency` 或使用 `"serial"`。
+
+```json
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "name",
+    "nodes",
+    "emit"
+  ],
+  "properties": {
+    "version": {
+      "type": "integer",
+      "const": 1
+    },
+    "name": {
+      "type": "string"
+    },
+    "concurrency": {
+      "type": "string",
+      "enum": [
+        "serial"
+      ]
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "type",
+          "version"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "llm.text",
+              "facts.list",
+              "verdict"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "const": 1
+          },
+          "slots": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "instruction": {
+                "type": "string"
+              },
+              "topic": {
+                "type": "string"
+              },
+              "facts": {
+                "type": "string"
+              }
+            }
+          },
+          "inputs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "from",
+                "as"
+              ],
+              "properties": {
+                "from": {
+                  "type": "string"
+                },
+                "as": {
+                  "type": "string",
+                  "enum": [
+                    "instruction",
+                    "topic",
+                    "facts"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "emit": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
+```
+
+来源：[`packages/workflow/tool-workflow-plan/src/index.ts`](../packages/workflow/tool-workflow-plan/src/index.ts)
 
 <a id="deepseek-aidsh-tool-workspace-dependencies"></a>
 

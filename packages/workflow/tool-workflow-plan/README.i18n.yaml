@@ -1,0 +1,103 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/workflow/tool-workflow-plan/README.md
+/:
+  en: c58d5b85048bc8e1
+  zh: 0ee836e211521327
+/deepseek-ai-dsh-tool-workflow-plan:
+  en: af68b917e49c92fa
+  zh: c54329eef34c99d0
+/deepseek-ai-dsh-tool-workflow-plan/summary:
+  en: d4f5167c8ee82a3a
+  zh: 6db4471326d1451f
+/deepseek-ai-dsh-tool-workflow-plan/table-of-contents:
+  en: 6af38bc40f716740
+  zh: 55ee9b58010cd7b1
+/deepseek-ai-dsh-tool-workflow-plan/use-this-package:
+  en: 316c27b722b14955
+  zh: 7ae530d8a251a4d7
+/deepseek-ai-dsh-tool-workflow-plan/plan-example:
+  en: 473fd5d5f361a822
+  zh: ed328ad4f1d6c4ef
+/deepseek-ai-dsh-tool-workflow-plan/node-types:
+  en: 17c5a37fd319cd68
+  zh: 85e1c4c7b3ca9e01
+/deepseek-ai-dsh-tool-workflow-plan/error-handling:
+  en: 316a8c7f8b1365f5
+  zh: 6a8816e1bfd293ba
+/deepseek-ai-dsh-tool-workflow-plan/failure-chain-and-manual-fallback:
+  en: a2408f093f6cfa89
+  zh: ac6828b784d1f362
+/deepseek-ai-dsh-tool-workflow-plan/configuration:
+  en: 96a8692b739e4af4
+  zh: 266ef652ab7223de
+/deepseek-ai-dsh-tool-workflow-plan/configuration/custom-nodes-and-code-confirmation:
+  en: 95ac8596cccd763c
+  zh: 157b0d69c6a2ea19
+/deepseek-ai-dsh-tool-workflow-plan/configuration/parallel-execution:
+  en: b3a26a6267a9e4a6
+  zh: 025b54bae99bfecf
+/deepseek-ai-dsh-tool-workflow-plan/configuration/team-task-board-mirror:
+  en: 1cf57fcdce27b18b
+  zh: 805a76ae9ef06c10
+/deepseek-ai-dsh-tool-workflow-plan/configuration/workflow-templates:
+  en: 52a3d61958ca4163
+  zh: d64ef7975547e7a2
+/deepseek-ai-dsh-tool-workflow-plan/understand-the-implementation:
+  en: 42ce762f39ddb776
+  zh: dcf85cd05eab549a
+/deepseek-ai-dsh-tool-workflow-plan/further-exploration:
+  en: fb020c46bd25f23c
+  zh: 4e1cbf7586378221
+/deepseek-ai-dsh-tool-workflow-plan/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-tool-workflow-plan/model-experience/system-prompt:
+  en: cf78b9dd5596495f
+  zh: bd44560f8c2435e8
+/deepseek-ai-dsh-tool-workflow-plan/model-experience/system-prompt/what-the-model-sees:
+  en: 0ec0641eaabebdf0
+  zh: 6b17400745d2b41a
+/deepseek-ai-dsh-tool-workflow-plan/model-experience/system-prompt/what-the-model-sees/workflow-guidance:
+  en: 214b61fe5bdb1097
+  zh: 07213e0334bd4f05
+/deepseek-ai-dsh-tool-workflow-plan/model-experience/system-prompt/token-effect:
+  en: e125007c34a4e456
+  zh: 420dce53eb285133
+/deepseek-ai-dsh-tool-workflow-plan/model-experience/system-prompt/kv-cache-effect:
+  en: a297282567e6cbf5
+  zh: 061af45cff3d3df1
+/deepseek-ai-dsh-tool-workflow-plan/model-experience/tool-schema:
+  en: e4c7376d4f29dbd5
+  zh: 6b7a9eaf69c9ea53
+/deepseek-ai-dsh-tool-workflow-plan/model-experience/tool-schema/what-the-model-sees:
+  en: ede6ff6e14bb98c9
+  zh: f01bb16a5b88202f
+/deepseek-ai-dsh-tool-workflow-plan/model-experience/tool-schema/what-the-model-sees/template-selection-guidance:
+  en: b14a9da833dbc48c
+  zh: 051ce5250444cd27
+/deepseek-ai-dsh-tool-workflow-plan/model-experience/tool-schema/token-effect:
+  en: e46ed448057a9f2a
+  zh: e7701ebe5d8a3aa0
+/deepseek-ai-dsh-tool-workflow-plan/model-experience/tool-schema/kv-cache-effect:
+  en: e88891b0649814de
+  zh: e70b1fbbaed7d754
+/deepseek-ai-dsh-tool-workflow-plan/model-experience/tool-call-history-and-result:
+  en: 9717b983b6a857e3
+  zh: 611a2dadf7c0c706
+/deepseek-ai-dsh-tool-workflow-plan/model-experience/tool-call-history-and-result/what-the-model-sees:
+  en: f763a2e93eafc24b
+  zh: 029fb1cd017f584d
+/deepseek-ai-dsh-tool-workflow-plan/model-experience/tool-call-history-and-result/token-effect:
+  en: e9f131b9bbffbc17
+  zh: fa632f07bc6b227e
+/deepseek-ai-dsh-tool-workflow-plan/model-experience/tool-call-history-and-result/kv-cache-effect:
+  en: cd1a3ffdb54162d8
+  zh: fda552df3906c5de
+/deepseek-ai-dsh-tool-workflow-plan/known-limitations-and-deferred-work:
+  en: 513c9c60392bee12
+  zh: 15da7a44bc28b471
+/deepseek-ai-dsh-tool-workflow-plan/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

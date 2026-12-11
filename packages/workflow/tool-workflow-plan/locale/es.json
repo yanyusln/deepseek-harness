@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "plan de flujo de trabajo declarativo",
+    "description": "Compila un JSON de Plan declarativo en un flujo de trabajo secuencial."
+  }
+}

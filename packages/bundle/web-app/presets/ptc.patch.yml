@@ -113,6 +113,11 @@
               - id: tool-workflow
                 name: '@deepseek-ai/dsh-tool-workflow'
                 disabled: true
+              - id: tool-workflow-plan
+                name: '@deepseek-ai/dsh-tool-workflow-plan'
+                disabled: true
+                config:
+                  toolName: workflow_plan
           - id: tool-ask-user
             name: '@deepseek-ai/dsh-tool-ask-user'
           - id: tool-todo

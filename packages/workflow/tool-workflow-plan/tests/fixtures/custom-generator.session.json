@@ -1,0 +1,542 @@
+{
+  "header": {
+    "version": 4,
+    "id": "template-generator-session",
+    "createdAt": 1796796422630,
+    "isSeeded": false
+  },
+  "events": [
+    {
+      "type": "agent/inbox/spliced",
+      "seq": 0,
+      "time": 1796796422650,
+      "data": {
+        "target": "next-turn",
+        "start": 0,
+        "inserted": [
+          {
+            "content": [
+              {
+                "type": "text",
+                "text": "Generate the facts-pick-summary template."
+              }
+            ],
+            "source": {
+              "kind": "user"
+            },
+            "role": "user",
+            "id": "1dac8c98-eb1e-4f12-b9b0-a7afd2b557bb"
+          }
+        ]
+      }
+    },
+    {
+      "type": "turn/start",
+      "seq": 1,
+      "time": 1796796422650,
+      "data": {
+        "turn": 1
+      }
+    },
+    {
+      "type": "agent/inbox/spliced",
+      "seq": 2,
+      "time": 1796796422651,
+      "data": {
+        "target": "next-turn",
+        "start": 0,
+        "removedCount": 1,
+        "inserted": []
+      }
+    },
+    {
+      "type": "step/start",
+      "seq": 3,
+      "time": 1796796422651,
+      "data": {
+        "turn": 1,
+        "step": 1
+      }
+    },
+    {
+      "type": "system/message",
+      "seq": 4,
+      "time": 1796796422652,
+      "data": {
+        "turn": 1,
+        "step": 1,
+        "message": {
+          "role": "system",
+          "content": [
+            {
+              "type": "text",
+              "text": "You are an AI agent powered by DeepSeek Harness."
+            },
+            {
+              "type": "text",
+              "text": "Use the workflow_plan tool for serial multi-step work that the user explicitly asks to run as a workflow. Submit a Plan JSON object, never JavaScript or a `script` field; the tool description documents the allowed node types and fields. For one or two delegations, prefer plain subagent calls."
+            }
+          ],
+          "source": {
+            "kind": "system-prompt",
+            "sections": [
+              {
+                "name": "harness:identity",
+                "order": -1000,
+                "state": "active",
+                "contentIndex": 0
+              },
+              {
+                "name": "tool:workflow_plan",
+                "order": 2610,
+                "state": "active",
+                "contentIndex": 1
+              }
+            ]
+          },
+          "id": "4ad232b8-79a2-4c16-b956-666f73d1b021"
+        }
+      },
+      "surfaceOp": "append"
+    },
+    {
+      "type": "user/message",
+      "seq": 5,
+      "time": 1796796422652,
+      "data": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Generate the facts-pick-summary template."
+          }
+        ],
+        "source": {
+          "kind": "user"
+        },
+        "role": "user",
+        "id": "1dac8c98-eb1e-4f12-b9b0-a7afd2b557bb"
+      },
+      "surfaceOp": "append"
+    },
+    {
+      "type": "user/message",
+      "seq": 6,
+      "time": 1796796422652,
+      "data": {
+        "content": [
+          {
+            "type": "text",
+            "text": "<system-reminder>\nThe following information describes your current session:\n\nCurrent DSH file policy: danger-full-access. The DSH file sandbox does not restrict file modifications by available operations.\n</system-reminder>"
+          }
+        ],
+        "source": {
+          "kind": "runtime-context",
+          "form": "snapshot",
+          "sections": [
+            {
+              "name": "sandbox:policy",
+              "text": "Current DSH file policy: danger-full-access. The DSH file sandbox does not restrict file modifications by available operations."
+            }
+          ]
+        },
+        "role": "user",
+        "id": "a521a0ec-631c-4727-9edf-cdefb7d82551"
+      },
+      "surfaceOp": "append"
+    },
+    {
+      "type": "request/header",
+      "seq": 7,
+      "time": 1796796422653,
+      "data": {
+        "header": {
+          "config": {
+            "provider": "recorded",
+            "model": "recorded"
+          },
+          "tools": [
+            {
+              "name": "workflow_plan",
+              "description": "Run a serial workflow by submitting a declarative Plan JSON object. Do not write JavaScript and do not submit a `script` field: the tool compiles your Plan into a fixed interpreter.\n\nPlan fields:\n- `version`: fixed `1`.\n- `name`: short workflow name; `description`: optional one-line purpose.\n- `nodes`: ordered array; v1 runs one node at a time in array order.\n- Each node has `id`, `type`, `version`, optional `slots`, `inputs`, `onError`, `phase`, `label`, `provider`, `model`.\n- `inputs`: `{ \"from\": \"<earlier node id>\", \"as\": \"<template variable>\" }`. Only earlier nodes may be referenced.\n- `onError`: `abort` (default), `skip`, or `retry`.\n- `emit`: array of node ids to return.\n\nAvailable node types are `facts.list` v1, `verdict` v1 and `llm.text` v1. Prompt templates and output schemas come from the registry; never put raw schemas, prompt templates or code inside a node. Explicit `provider`/`model` routes are rejected unless the tool config allows them.\n\nReady node types in this profile: [\"llm.text v1\",\"facts.list v1\",\"verdict v1\",\"custom.summary v2\"]. Custom definitions are profile data; never include a definition or code in a Plan node.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "plan": {
+                    "type": "object",
+                    "description": "The declarative Plan JSON object. Do not submit a JavaScript script.",
+                    "additionalProperties": true
+                  },
+                  "run_in_background": {
+                    "type": "boolean",
+                    "description": "Run as a background job: return a job id immediately instead of waiting; the return value arrives with the completion notice."
+                  }
+                },
+                "required": [
+                  "plan"
+                ]
+              }
+            },
+            {
+              "name": "workflow_plan_generate",
+              "description": "Generate one declarative workflow Plan JSON object for workflow_plan. Return only the Plan object matching the parameter schema: version, name, nodes, emit. Choose node types from the schema enum and fill the required slots; do not write JavaScript and never include a `script` field. The registry supplies prompt templates, output schemas, and model routes. The returned Plan is normalized and can be passed unchanged to workflow_plan.\n\nReady node types in this profile: [\"llm.text\",\"facts.list\",\"verdict\",\"custom.summary\"]. Custom definitions supply their registered prompts and output schemas; never include a definition or code in a Plan node.\n\nAvailable workflow templates: [\"facts-pick-summary\"]. Select one by submitting only {\"template\":\"<name>\"}; the tool expands it into a v1 Plan and checks it through the same compiler. Submit a complete Plan when choosing no template; do not combine the two forms.",
+              "parameters": {
+                "type": "object",
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "version",
+                      "name",
+                      "nodes",
+                      "emit"
+                    ],
+                    "properties": {
+                      "version": {
+                        "type": "integer",
+                        "const": 1
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "nodes": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "id",
+                            "type",
+                            "version"
+                          ],
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "llm.text",
+                                "facts.list",
+                                "verdict",
+                                "custom.summary"
+                              ]
+                            },
+                            "version": {
+                              "type": "integer",
+                              "enum": [
+                                1,
+                                2
+                              ]
+                            },
+                            "slots": {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "properties": {
+                                "instruction": {
+                                  "type": "string"
+                                },
+                                "topic": {
+                                  "type": "string"
+                                },
+                                "facts": {
+                                  "type": "string"
+                                },
+                                "pick": {
+                                  "type": "string"
+                                },
+                                "why": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "inputs": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "required": [
+                                  "from",
+                                  "as"
+                                ],
+                                "properties": {
+                                  "from": {
+                                    "type": "string"
+                                  },
+                                  "as": {
+                                    "type": "string",
+                                    "enum": [
+                                      "instruction",
+                                      "topic",
+                                      "facts",
+                                      "pick",
+                                      "why"
+                                    ]
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "emit": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "template"
+                    ],
+                    "properties": {
+                      "template": {
+                        "type": "string",
+                        "enum": [
+                          "facts-pick-summary"
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "reason": "initial"
+      }
+    },
+    {
+      "type": "request/context",
+      "seq": 8,
+      "time": 1796796422653,
+      "data": {
+        "provider": "recorded",
+        "model": "recorded"
+      }
+    },
+    {
+      "type": "assistant/message",
+      "seq": 9,
+      "time": 1796796422654,
+      "data": {
+        "turn": 1,
+        "step": 1,
+        "message": {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "tool-call",
+              "id": "template-selection",
+              "name": "workflow_plan_generate",
+              "arguments": "{\"template\":\"facts-pick-summary\"}"
+            }
+          ],
+          "source": {
+            "kind": "model",
+            "provider": "recorded",
+            "model": "recorded"
+          },
+          "id": "26924ba2-5146-4724-b9d7-fc89096cbd0c"
+        },
+        "stream": [
+          {
+            "type": "chunk",
+            "time": 1796796422654,
+            "chunk": {
+              "type": "block-start",
+              "index": 0,
+              "blockType": "tool-call"
+            }
+          },
+          {
+            "type": "tool-call-chunks",
+            "time0": 1796796422654,
+            "index": 0,
+            "dt": [],
+            "id": "template-selection",
+            "name": "workflow_plan_generate",
+            "args": [
+              "{\"template\":\"facts-pick-summary\"}"
+            ]
+          },
+          {
+            "type": "chunk",
+            "time": 1796796422654,
+            "chunk": {
+              "type": "block-end",
+              "index": 0,
+              "block": {
+                "type": "tool-call",
+                "id": "template-selection",
+                "name": "workflow_plan_generate",
+                "arguments": "{\"template\":\"facts-pick-summary\"}"
+              }
+            }
+          },
+          {
+            "type": "chunk",
+            "time": 1796796422654,
+            "chunk": {
+              "type": "finish",
+              "reason": {
+                "kind": "tool-calls"
+              }
+            }
+          }
+        ]
+      },
+      "surfaceOp": "append"
+    },
+    {
+      "type": "tool/call",
+      "seq": 10,
+      "time": 1796796422655,
+      "data": {
+        "turn": 1,
+        "step": 1,
+        "callId": "template-selection",
+        "name": "workflow_plan_generate",
+        "arguments": "{\"template\":\"facts-pick-summary\"}"
+      }
+    },
+    {
+      "type": "tool/result",
+      "seq": 11,
+      "time": 1796796422671,
+      "data": {
+        "turn": 1,
+        "step": 1,
+        "message": {
+          "role": "tool",
+          "source": {
+            "kind": "tool",
+            "callId": "template-selection"
+          },
+          "toolCallId": "template-selection",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\n  \"version\": 1,\n  \"name\": \"facts-pick-summary\",\n  \"nodes\": [\n    {\n      \"id\": \"facts\",\n      \"type\": \"facts.list\",\n      \"version\": 1,\n      \"slots\": {\n        \"topic\": \"seven\"\n      },\n      \"inputs\": []\n    },\n    {\n      \"id\": \"pick\",\n      \"type\": \"verdict\",\n      \"version\": 1,\n      \"inputs\": [\n        {\n          \"from\": \"facts\",\n          \"as\": \"facts\"\n        }\n      ]\n    },\n    {\n      \"id\": \"summary\",\n      \"type\": \"custom.summary\",\n      \"version\": 2,\n      \"slots\": {},\n      \"inputs\": [\n        {\n          \"from\": \"pick\",\n          \"as\": \"pick\"\n        },\n        {\n          \"from\": \"pick\",\n          \"as\": \"why\"\n        }\n      ]\n    }\n  ],\n  \"emit\": [\n    \"summary\"\n  ]\n}"
+            }
+          ],
+          "isError": false,
+          "id": "9d7f979b-0356-4117-b106-9bcd9ea608c7"
+        }
+      },
+      "sourceEventSeqs": [
+        10
+      ],
+      "surfaceOp": "append"
+    },
+    {
+      "type": "step/end",
+      "seq": 12,
+      "time": 1796796422672,
+      "data": {
+        "turn": 1,
+        "step": 1
+      }
+    },
+    {
+      "type": "step/start",
+      "seq": 13,
+      "time": 1796796422674,
+      "data": {
+        "turn": 1,
+        "step": 2
+      }
+    },
+    {
+      "type": "assistant/message",
+      "seq": 14,
+      "time": 1796796422675,
+      "data": {
+        "turn": 1,
+        "step": 2,
+        "message": {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "Plan ready."
+            }
+          ],
+          "source": {
+            "kind": "model",
+            "provider": "recorded",
+            "model": "recorded"
+          },
+          "id": "73095794-29f2-4099-bd22-5bdf34812e04"
+        },
+        "stream": [
+          {
+            "type": "chunk",
+            "time": 1796796422674,
+            "chunk": {
+              "type": "block-start",
+              "index": 0,
+              "blockType": "text"
+            }
+          },
+          {
+            "type": "text-chunks",
+            "time0": 1796796422674,
+            "index": 0,
+            "dt": [],
+            "texts": [
+              "Plan ready."
+            ]
+          },
+          {
+            "type": "chunk",
+            "time": 1796796422674,
+            "chunk": {
+              "type": "block-end",
+              "index": 0,
+              "block": {
+                "type": "text",
+                "text": "Plan ready."
+              }
+            }
+          },
+          {
+            "type": "chunk",
+            "time": 1796796422674,
+            "chunk": {
+              "type": "finish",
+              "reason": {
+                "kind": "stop"
+              }
+            }
+          }
+        ]
+      },
+      "surfaceOp": "append"
+    },
+    {
+      "type": "step/end",
+      "seq": 15,
+      "time": 1796796422675,
+      "data": {
+        "turn": 1,
+        "step": 2
+      }
+    },
+    {
+      "type": "turn/end",
+      "seq": 16,
+      "time": 1796796422675,
+      "data": {
+        "turn": 1,
+        "reason": {
+          "kind": "completed"
+        }
+      }
+    }
+  ]
+}

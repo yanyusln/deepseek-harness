@@ -111,6 +111,10 @@
                   provider: spawn
               - id: tool-workflow
                 name: '@deepseek-ai/dsh-tool-workflow'
+              - id: tool-workflow-plan
+                name: '@deepseek-ai/dsh-tool-workflow-plan'
+                config:
+                  toolName: workflow_plan
           - id: tool-ask-user
             name: '@deepseek-ai/dsh-tool-ask-user'
           - id: tool-todo

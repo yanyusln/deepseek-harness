@@ -1,0 +1,502 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`template profile session > boots YAML through app-boot and replays a recorded native generator call in a real AgentLoop 1`] = `
+{
+  "events": [
+    {
+      "data": {
+        "arguments": "{"template":"facts-pick-summary"}",
+        "callId": "template-selection",
+        "name": "workflow_plan_generate",
+        "step": 1,
+        "turn": 1,
+      },
+      "type": "tool/call",
+    },
+    {
+      "data": {
+        "message": {
+          "content": [
+            {
+              "text": "{
+  "version": 1,
+  "name": "facts-pick-summary",
+  "nodes": [
+    {
+      "id": "facts",
+      "type": "facts.list",
+      "version": 1,
+      "slots": {
+        "topic": "seven"
+      },
+      "inputs": []
+    },
+    {
+      "id": "pick",
+      "type": "verdict",
+      "version": 1,
+      "onError": "abort",
+      "label": "Choose one",
+      "inputs": [
+        {
+          "from": "facts",
+          "as": "facts"
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "type": "llm.text",
+      "version": 1,
+      "slots": {
+        "instruction": "Summarize briefly."
+      },
+      "inputs": []
+    }
+  ],
+  "emit": [
+    "summary"
+  ]
+}",
+              "type": "text",
+            },
+          ],
+          "isError": false,
+          "role": "tool",
+          "source": {
+            "callId": "template-selection",
+            "kind": "tool",
+          },
+          "toolCallId": "template-selection",
+        },
+        "step": 1,
+        "turn": 1,
+      },
+      "type": "tool/result",
+    },
+  ],
+  "tools": [
+    {
+      "description": "Run a workflow by submitting a declarative Plan JSON object. Do not write JavaScript and do not submit a \`script\` field: the tool compiles your Plan into a fixed interpreter. Serial execution is the default; parallel waves are available only when the profile explicitly enables them.
+
+Plan fields:
+- \`version\`: fixed \`1\`.
+- \`name\`: short workflow name; \`description\`: optional one-line purpose.
+- \`concurrency\`: optional \`serial\` (default) or \`parallel\`; \`parallel\` runs independent nodes wave by wave and still waits for \`inputs\` dependencies. It requires profile opt-in with at least two distinct allowed model routes.
+- \`nodes\`: ordered array; serial mode runs one node at a time in array order.
+- Each node has \`id\`, \`type\`, \`version\`, optional \`slots\`, \`inputs\`, \`onError\`, \`phase\`, \`label\`, \`provider\`, \`model\`.
+- \`inputs\`: \`{ "from": "<earlier node id>", "as": "<template variable>" }\`. Only earlier nodes may be referenced.
+- \`onError\`: \`abort\` (default), \`skip\`, or \`retry\`.
+- \`emit\`: array of node ids to return.
+
+Available node types are \`facts.list\` v1, \`verdict\` v1 and \`llm.text\` v1. Prompt templates and output schemas come from the registry; never put raw schemas, prompt templates or code inside a node. Explicit \`provider\`/\`model\` routes are rejected unless the tool config allows them.",
+      "name": "workflow_plan",
+      "parameters": {
+        "properties": {
+          "plan": {
+            "additionalProperties": true,
+            "description": "The declarative Plan JSON object. Do not submit a JavaScript script.",
+            "type": "object",
+          },
+          "run_in_background": {
+            "description": "Run as a background job: return a job id immediately instead of waiting; the return value arrives with the completion notice.",
+            "type": "boolean",
+          },
+        },
+        "required": [
+          "plan",
+        ],
+        "type": "object",
+      },
+    },
+    {
+      "description": "Generate one declarative workflow Plan JSON object for workflow_plan. Return only the Plan object matching the parameter schema: version, name, optional concurrency, nodes, emit. Choose node types from the schema enum and fill the required slots; do not write JavaScript and never include a \`script\` field. Use \`concurrency:"parallel"\` only when the profile has explicitly enabled parallel with at least two distinct allowed model routes; otherwise omit it or use \`"serial"\`. The registry supplies prompt templates, output schemas, and model routes. The returned Plan is normalized and can be passed unchanged to workflow_plan.
+
+Available workflow templates: ["facts-pick-summary"]. Select one by submitting only {"template":"<name>"}; the tool expands it into a v1 Plan and checks it through the same compiler. Submit a complete Plan when choosing no template; do not combine the two forms.
+
+Parallel concurrency is unavailable in this profile: omit \`concurrency\` or use \`"serial"\`.",
+      "name": "workflow_plan_generate",
+      "parameters": {
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "concurrency": {
+                "enum": [
+                  "serial",
+                ],
+                "type": "string",
+              },
+              "emit": {
+                "items": {
+                  "type": "string",
+                },
+                "type": "array",
+              },
+              "name": {
+                "type": "string",
+              },
+              "nodes": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                    },
+                    "inputs": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "as": {
+                            "enum": [
+                              "instruction",
+                              "topic",
+                              "facts",
+                            ],
+                            "type": "string",
+                          },
+                          "from": {
+                            "type": "string",
+                          },
+                        },
+                        "required": [
+                          "from",
+                          "as",
+                        ],
+                        "type": "object",
+                      },
+                      "type": "array",
+                    },
+                    "slots": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "facts": {
+                          "type": "string",
+                        },
+                        "instruction": {
+                          "type": "string",
+                        },
+                        "topic": {
+                          "type": "string",
+                        },
+                      },
+                      "type": "object",
+                    },
+                    "type": {
+                      "enum": [
+                        "llm.text",
+                        "facts.list",
+                        "verdict",
+                      ],
+                      "type": "string",
+                    },
+                    "version": {
+                      "const": 1,
+                      "type": "integer",
+                    },
+                  },
+                  "required": [
+                    "id",
+                    "type",
+                    "version",
+                  ],
+                  "type": "object",
+                },
+                "type": "array",
+              },
+              "version": {
+                "const": 1,
+                "type": "integer",
+              },
+            },
+            "required": [
+              "version",
+              "name",
+              "nodes",
+              "emit",
+            ],
+            "type": "object",
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "template": {
+                "enum": [
+                  "facts-pick-summary",
+                ],
+                "type": "string",
+              },
+            },
+            "required": [
+              "template",
+            ],
+            "type": "object",
+          },
+        ],
+        "type": "object",
+      },
+    },
+  ],
+}
+`;
+
+exports[`template profile session > boots inline custom data and inert code metadata and replays a native generator call 1`] = `
+{
+  "events": [
+    {
+      "data": {
+        "arguments": "{"template":"facts-pick-summary"}",
+        "callId": "template-selection",
+        "name": "workflow_plan_generate",
+        "step": 1,
+        "turn": 1,
+      },
+      "type": "tool/call",
+    },
+    {
+      "data": {
+        "message": {
+          "content": [
+            {
+              "text": "{
+  "version": 1,
+  "name": "facts-pick-summary",
+  "nodes": [
+    {
+      "id": "facts",
+      "type": "facts.list",
+      "version": 1,
+      "slots": {
+        "topic": "seven"
+      },
+      "inputs": []
+    },
+    {
+      "id": "pick",
+      "type": "verdict",
+      "version": 1,
+      "inputs": [
+        {
+          "from": "facts",
+          "as": "facts"
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "type": "custom.summary",
+      "version": 2,
+      "slots": {},
+      "inputs": [
+        {
+          "from": "pick",
+          "as": "pick"
+        },
+        {
+          "from": "pick",
+          "as": "why"
+        }
+      ]
+    }
+  ],
+  "emit": [
+    "summary"
+  ]
+}",
+              "type": "text",
+            },
+          ],
+          "isError": false,
+          "role": "tool",
+          "source": {
+            "callId": "template-selection",
+            "kind": "tool",
+          },
+          "toolCallId": "template-selection",
+        },
+        "step": 1,
+        "turn": 1,
+      },
+      "type": "tool/result",
+    },
+  ],
+  "tools": [
+    {
+      "description": "Run a workflow by submitting a declarative Plan JSON object. Do not write JavaScript and do not submit a \`script\` field: the tool compiles your Plan into a fixed interpreter. Serial execution is the default; parallel waves are available only when the profile explicitly enables them.
+
+Plan fields:
+- \`version\`: fixed \`1\`.
+- \`name\`: short workflow name; \`description\`: optional one-line purpose.
+- \`concurrency\`: optional \`serial\` (default) or \`parallel\`; \`parallel\` runs independent nodes wave by wave and still waits for \`inputs\` dependencies. It requires profile opt-in with at least two distinct allowed model routes.
+- \`nodes\`: ordered array; serial mode runs one node at a time in array order.
+- Each node has \`id\`, \`type\`, \`version\`, optional \`slots\`, \`inputs\`, \`onError\`, \`phase\`, \`label\`, \`provider\`, \`model\`.
+- \`inputs\`: \`{ "from": "<earlier node id>", "as": "<template variable>" }\`. Only earlier nodes may be referenced.
+- \`onError\`: \`abort\` (default), \`skip\`, or \`retry\`.
+- \`emit\`: array of node ids to return.
+
+Available node types are \`facts.list\` v1, \`verdict\` v1 and \`llm.text\` v1. Prompt templates and output schemas come from the registry; never put raw schemas, prompt templates or code inside a node. Explicit \`provider\`/\`model\` routes are rejected unless the tool config allows them.
+
+Ready node types in this profile: ["llm.text v1","facts.list v1","verdict v1","custom.summary v2"]. Custom definitions are profile data; never include a definition or code in a Plan node.",
+      "name": "workflow_plan",
+      "parameters": {
+        "properties": {
+          "plan": {
+            "additionalProperties": true,
+            "description": "The declarative Plan JSON object. Do not submit a JavaScript script.",
+            "type": "object",
+          },
+          "run_in_background": {
+            "description": "Run as a background job: return a job id immediately instead of waiting; the return value arrives with the completion notice.",
+            "type": "boolean",
+          },
+        },
+        "required": [
+          "plan",
+        ],
+        "type": "object",
+      },
+    },
+    {
+      "description": "Generate one declarative workflow Plan JSON object for workflow_plan. Return only the Plan object matching the parameter schema: version, name, optional concurrency, nodes, emit. Choose node types from the schema enum and fill the required slots; do not write JavaScript and never include a \`script\` field. Use \`concurrency:"parallel"\` only when the profile has explicitly enabled parallel with at least two distinct allowed model routes; otherwise omit it or use \`"serial"\`. The registry supplies prompt templates, output schemas, and model routes. The returned Plan is normalized and can be passed unchanged to workflow_plan.
+
+Ready node types in this profile: ["llm.text","facts.list","verdict","custom.summary"]. Custom definitions supply their registered prompts and output schemas; never include a definition or code in a Plan node.
+
+Available workflow templates: ["facts-pick-summary"]. Select one by submitting only {"template":"<name>"}; the tool expands it into a v1 Plan and checks it through the same compiler. Submit a complete Plan when choosing no template; do not combine the two forms.
+
+Parallel concurrency is unavailable in this profile: omit \`concurrency\` or use \`"serial"\`.",
+      "name": "workflow_plan_generate",
+      "parameters": {
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "concurrency": {
+                "enum": [
+                  "serial",
+                ],
+                "type": "string",
+              },
+              "emit": {
+                "items": {
+                  "type": "string",
+                },
+                "type": "array",
+              },
+              "name": {
+                "type": "string",
+              },
+              "nodes": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                    },
+                    "inputs": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "as": {
+                            "enum": [
+                              "instruction",
+                              "topic",
+                              "facts",
+                              "pick",
+                              "why",
+                            ],
+                            "type": "string",
+                          },
+                          "from": {
+                            "type": "string",
+                          },
+                        },
+                        "required": [
+                          "from",
+                          "as",
+                        ],
+                        "type": "object",
+                      },
+                      "type": "array",
+                    },
+                    "slots": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "facts": {
+                          "type": "string",
+                        },
+                        "instruction": {
+                          "type": "string",
+                        },
+                        "pick": {
+                          "type": "string",
+                        },
+                        "topic": {
+                          "type": "string",
+                        },
+                        "why": {
+                          "type": "string",
+                        },
+                      },
+                      "type": "object",
+                    },
+                    "type": {
+                      "enum": [
+                        "llm.text",
+                        "facts.list",
+                        "verdict",
+                        "custom.summary",
+                      ],
+                      "type": "string",
+                    },
+                    "version": {
+                      "enum": [
+                        1,
+                        2,
+                      ],
+                      "type": "integer",
+                    },
+                  },
+                  "required": [
+                    "id",
+                    "type",
+                    "version",
+                  ],
+                  "type": "object",
+                },
+                "type": "array",
+              },
+              "version": {
+                "const": 1,
+                "type": "integer",
+              },
+            },
+            "required": [
+              "version",
+              "name",
+              "nodes",
+              "emit",
+            ],
+            "type": "object",
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "template": {
+                "enum": [
+                  "facts-pick-summary",
+                ],
+                "type": "string",
+              },
+            },
+            "required": [
+              "template",
+            ],
+            "type": "object",
+          },
+        ],
+        "type": "object",
+      },
+    },
+  ],
+}
+`;
