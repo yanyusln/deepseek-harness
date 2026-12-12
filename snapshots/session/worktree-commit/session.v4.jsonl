@@ -16,8 +16,8 @@
 {"type":"tool/call","data":{"turn":1,"step":1,"callId":"commit-1","name":"enter_worktree","arguments":"{\"name\":\"committing\",\"from\":\"HEAD\"}"}}
 {"type":"workspace-root/change","data":{"cwd":"{{cwd}}/.agents/worktrees/committing"}}
 {"type":"agent/inbox/spliced","data":{"target":"next-step","start":0,"inserted":[{"content":[{"type":"text","text":"The working directory changed from \"{{cwd}}\" to \"{{cwd}}/.agents/worktrees/committing\"."}],"source":{"kind":"working-directory"},"role":"user","id":"{{message:5}}"}]}}
-{"type":"plugin:worktree/created","data":{"path":"{{cwd}}/.agents/worktrees/committing","branch":"committing","baseCommit":"86e2ed339bd583c54e29aaf0698fb8fb176ddcbb","repositoryRoot":"{{cwd}}"},"ignorable":true}
-{"type":"tool/result","data":{"turn":1,"step":1,"message":{"role":"tool","source":{"kind":"tool","callId":"commit-1"},"toolCallId":"commit-1","content":[{"type":"text","text":"{\"path\":\"{{cwd}}/.agents/worktrees/committing\",\"branch\":\"committing\",\"baseCommit\":\"86e2ed339bd583c54e29aaf0698fb8fb176ddcbb\",\"repositoryRoot\":\"{{cwd}}\",\"created\":true}"}],"isError":false,"id":"{{message:6}}"}},"sourceEventSeqs":[14],"surfaceOp":"append"}
+{"type":"plugin:worktree/created","data":{"path":"{{cwd}}/.agents/worktrees/committing","branch":"committing","baseCommit":"370fee1d626bd3103c5846dce49edd0a7433bb59","repositoryRoot":"{{cwd}}"},"ignorable":true}
+{"type":"tool/result","data":{"turn":1,"step":1,"message":{"role":"tool","source":{"kind":"tool","callId":"commit-1"},"toolCallId":"commit-1","content":[{"type":"text","text":"{\"path\":\"{{cwd}}/.agents/worktrees/committing\",\"branch\":\"committing\",\"baseCommit\":\"370fee1d626bd3103c5846dce49edd0a7433bb59\",\"repositoryRoot\":\"{{cwd}}\",\"created\":true}"}],"isError":false,"id":"{{message:6}}"}},"sourceEventSeqs":[14],"surfaceOp":"append"}
 {"type":"step/end","data":{"turn":1,"step":1}}
 {"type":"agent/inbox/spliced","data":{"target":"next-step","start":0,"removedCount":1,"inserted":[]}}
 {"type":"step/start","data":{"turn":1,"step":2}}
@@ -46,7 +46,7 @@
 {"type":"tool/call","data":{"turn":1,"step":5,"callId":"commit-5","name":"exit_worktree","arguments":"{}"}}
 {"type":"workspace-root/change","data":{"cwd":"{{cwd}}"}}
 {"type":"agent/inbox/spliced","data":{"target":"next-step","start":0,"inserted":[{"content":[{"type":"text","text":"The working directory changed from \"{{cwd}}/.agents/worktrees/committing\" to \"{{cwd}}\"."}],"source":{"kind":"working-directory"},"role":"user","id":"{{message:15}}"}]}}
-{"type":"tool/result","data":{"turn":1,"step":5,"message":{"role":"tool","source":{"kind":"tool","callId":"commit-5"},"toolCallId":"commit-5","content":[{"type":"text","text":"{\"path\":\"{{cwd}}/.agents/worktrees/committing\",\"branch\":\"committing\",\"baseCommit\":\"86e2ed339bd583c54e29aaf0698fb8fb176ddcbb\",\"repositoryRoot\":\"{{cwd}}\"}"}],"isError":false,"id":"{{message:16}}"}},"sourceEventSeqs":[44],"surfaceOp":"append"}
+{"type":"tool/result","data":{"turn":1,"step":5,"message":{"role":"tool","source":{"kind":"tool","callId":"commit-5"},"toolCallId":"commit-5","content":[{"type":"text","text":"{\"path\":\"{{cwd}}/.agents/worktrees/committing\",\"branch\":\"committing\",\"baseCommit\":\"370fee1d626bd3103c5846dce49edd0a7433bb59\",\"repositoryRoot\":\"{{cwd}}\"}"}],"isError":false,"id":"{{message:16}}"}},"sourceEventSeqs":[44],"surfaceOp":"append"}
 {"type":"step/end","data":{"turn":1,"step":5}}
 {"type":"agent/inbox/spliced","data":{"target":"next-step","start":0,"removedCount":1,"inserted":[]}}
 {"type":"step/start","data":{"turn":1,"step":6}}

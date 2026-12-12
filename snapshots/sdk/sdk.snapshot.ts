@@ -71,6 +71,8 @@ import { startHttpMcpFixture } from '../../packages/mcp/mcp-client/tests/http-fi
 const corpusRoot = fileURLToPath(new URL('../', import.meta.url))
 
 const MINIMAL_SYSTEM_PROMPT = 'You are the environment-selected minimal software engineer.'
+// tool-workflow-plan registers this systemPrompt section (name `tool:workflow_plan`) whenever the tool is assembled.
+const WORKFLOW_PLAN_SYSTEM_GUIDANCE = 'Use the workflow_plan tool for serial multi-step work that the user explicitly asks to run as a workflow. Submit a Plan JSON object, never JavaScript or a `script` field; the tool description documents the allowed node types and fields. For one or two delegations, prefer plain subagent calls.'
 const MINIMAL_BASH_DESCRIPTION = `Run commands in a bash shell
 * When invoking this tool, the contents of the "command" parameter does NOT need to be XML-escaped.
 * You don't have access to the internet via this tool.
@@ -282,8 +284,13 @@ const SDK_ASSERTIONS: Readonly<Record<string, SdkAssertions>> = {
   },
   'persistent-tools': {
     environment: { DSH_SYSTEM_PROMPT: MINIMAL_SYSTEM_PROMPT },
-    expectedTools: { bash: ['command'], str_replace_editor: ['command', 'path'] },
-    expectedSystem: MINIMAL_SYSTEM_PROMPT,
+    expectedTools: {
+      bash: ['command'],
+      str_replace_editor: ['command', 'path'],
+      workflow_plan: ['plan'],
+      workflow_plan_generate: ['version', 'name', 'nodes', 'emit'],
+    },
+    expectedSystem: MINIMAL_SYSTEM_PROMPT + WORKFLOW_PLAN_SYSTEM_GUIDANCE,
     expectedToolDescriptions: { bash: MINIMAL_BASH_DESCRIPTION },
     runtimeContext: {
       includes: ['Current working directory:', 'Current DSH file policy: danger-full-access', 'Approval prompts are disabled in this session'],

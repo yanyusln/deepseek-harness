@@ -16,8 +16,8 @@
 {"type":"tool/call","data":{"turn":1,"step":1,"callId":"worktree-1","name":"enter_worktree","arguments":"{\"name\":\"isolated\",\"from\":\"HEAD\"}"}}
 {"type":"workspace-root/change","data":{"cwd":"{{cwd}}/.agents/worktrees/isolated"}}
 {"type":"agent/inbox/spliced","data":{"target":"next-step","start":0,"inserted":[{"content":[{"type":"text","text":"The working directory changed from \"{{cwd}}\" to \"{{cwd}}/.agents/worktrees/isolated\"."}],"source":{"kind":"working-directory"},"role":"user","id":"{{message:5}}"}]}}
-{"type":"plugin:worktree/created","data":{"path":"{{cwd}}/.agents/worktrees/isolated","branch":"isolated","baseCommit":"86e2ed339bd583c54e29aaf0698fb8fb176ddcbb","repositoryRoot":"{{cwd}}"},"ignorable":true}
-{"type":"tool/result","data":{"turn":1,"step":1,"message":{"role":"tool","source":{"kind":"tool","callId":"worktree-1"},"toolCallId":"worktree-1","content":[{"type":"text","text":"{\"path\":\"{{cwd}}/.agents/worktrees/isolated\",\"branch\":\"isolated\",\"baseCommit\":\"86e2ed339bd583c54e29aaf0698fb8fb176ddcbb\",\"repositoryRoot\":\"{{cwd}}\",\"created\":true}"}],"isError":false,"id":"{{message:6}}"}},"sourceEventSeqs":[14],"surfaceOp":"append"}
+{"type":"plugin:worktree/created","data":{"path":"{{cwd}}/.agents/worktrees/isolated","branch":"isolated","baseCommit":"370fee1d626bd3103c5846dce49edd0a7433bb59","repositoryRoot":"{{cwd}}"},"ignorable":true}
+{"type":"tool/result","data":{"turn":1,"step":1,"message":{"role":"tool","source":{"kind":"tool","callId":"worktree-1"},"toolCallId":"worktree-1","content":[{"type":"text","text":"{\"path\":\"{{cwd}}/.agents/worktrees/isolated\",\"branch\":\"isolated\",\"baseCommit\":\"370fee1d626bd3103c5846dce49edd0a7433bb59\",\"repositoryRoot\":\"{{cwd}}\",\"created\":true}"}],"isError":false,"id":"{{message:6}}"}},"sourceEventSeqs":[14],"surfaceOp":"append"}
 {"type":"step/end","data":{"turn":1,"step":1}}
 {"type":"agent/inbox/spliced","data":{"target":"next-step","start":0,"removedCount":1,"inserted":[]}}
 {"type":"step/start","data":{"turn":1,"step":2}}
@@ -37,7 +37,7 @@
 {"type":"tool/call","data":{"turn":1,"step":4,"callId":"worktree-4","name":"exit_worktree","arguments":"{}"}}
 {"type":"workspace-root/change","data":{"cwd":"{{cwd}}"}}
 {"type":"agent/inbox/spliced","data":{"target":"next-step","start":0,"inserted":[{"content":[{"type":"text","text":"The working directory changed from \"{{cwd}}/.agents/worktrees/isolated\" to \"{{cwd}}\"."}],"source":{"kind":"working-directory"},"role":"user","id":"{{message:13}}"}]}}
-{"type":"tool/result","data":{"turn":1,"step":4,"message":{"role":"tool","source":{"kind":"tool","callId":"worktree-4"},"toolCallId":"worktree-4","content":[{"type":"text","text":"{\"path\":\"{{cwd}}/.agents/worktrees/isolated\",\"branch\":\"isolated\",\"baseCommit\":\"86e2ed339bd583c54e29aaf0698fb8fb176ddcbb\",\"repositoryRoot\":\"{{cwd}}\"}"}],"isError":false,"id":"{{message:14}}"}},"sourceEventSeqs":[35],"surfaceOp":"append"}
+{"type":"tool/result","data":{"turn":1,"step":4,"message":{"role":"tool","source":{"kind":"tool","callId":"worktree-4"},"toolCallId":"worktree-4","content":[{"type":"text","text":"{\"path\":\"{{cwd}}/.agents/worktrees/isolated\",\"branch\":\"isolated\",\"baseCommit\":\"370fee1d626bd3103c5846dce49edd0a7433bb59\",\"repositoryRoot\":\"{{cwd}}\"}"}],"isError":false,"id":"{{message:14}}"}},"sourceEventSeqs":[35],"surfaceOp":"append"}
 {"type":"step/end","data":{"turn":1,"step":4}}
 {"type":"agent/inbox/spliced","data":{"target":"next-step","start":0,"removedCount":1,"inserted":[]}}
 {"type":"step/start","data":{"turn":1,"step":5}}
@@ -82,7 +82,7 @@
 {"type":"tool/call","data":{"turn":1,"step":10,"callId":"worktree-10","name":"exit_worktree","arguments":"{}"}}
 {"type":"workspace-root/change","data":{"cwd":"{{cwd}}"}}
 {"type":"agent/inbox/spliced","data":{"target":"next-step","start":0,"inserted":[{"content":[{"type":"text","text":"The working directory changed from \"{{cwd}}/.agents/worktrees/isolated\" to \"{{cwd}}\"."}],"source":{"kind":"working-directory"},"role":"user","id":"{{message:29}}"}]}}
-{"type":"tool/result","data":{"turn":1,"step":10,"message":{"role":"tool","source":{"kind":"tool","callId":"worktree-10"},"toolCallId":"worktree-10","content":[{"type":"text","text":"{\"path\":\"{{cwd}}/.agents/worktrees/isolated\",\"branch\":\"isolated\",\"baseCommit\":\"86e2ed339bd583c54e29aaf0698fb8fb176ddcbb\",\"repositoryRoot\":\"{{cwd}}\"}"}],"isError":false,"id":"{{message:30}}"}},"sourceEventSeqs":[80],"surfaceOp":"append"}
+{"type":"tool/result","data":{"turn":1,"step":10,"message":{"role":"tool","source":{"kind":"tool","callId":"worktree-10"},"toolCallId":"worktree-10","content":[{"type":"text","text":"{\"path\":\"{{cwd}}/.agents/worktrees/isolated\",\"branch\":\"isolated\",\"baseCommit\":\"370fee1d626bd3103c5846dce49edd0a7433bb59\",\"repositoryRoot\":\"{{cwd}}\"}"}],"isError":false,"id":"{{message:30}}"}},"sourceEventSeqs":[80],"surfaceOp":"append"}
 {"type":"step/end","data":{"turn":1,"step":10}}
 {"type":"agent/inbox/spliced","data":{"target":"next-step","start":0,"removedCount":1,"inserted":[]}}
 {"type":"step/start","data":{"turn":1,"step":11}}
@@ -92,8 +92,8 @@
 {"type":"tool/call","data":{"turn":1,"step":11,"callId":"worktree-11","name":"enter_worktree","arguments":"{\"name\":\"doomed\"}"}}
 {"type":"workspace-root/change","data":{"cwd":"{{cwd}}/.agents/worktrees/doomed"}}
 {"type":"agent/inbox/spliced","data":{"target":"next-step","start":0,"inserted":[{"content":[{"type":"text","text":"The working directory changed from \"{{cwd}}\" to \"{{cwd}}/.agents/worktrees/doomed\"."}],"source":{"kind":"working-directory"},"role":"user","id":"{{message:33}}"}]}}
-{"type":"plugin:worktree/created","data":{"path":"{{cwd}}/.agents/worktrees/doomed","branch":"doomed","baseCommit":"86e2ed339bd583c54e29aaf0698fb8fb176ddcbb","repositoryRoot":"{{cwd}}"},"ignorable":true}
-{"type":"tool/result","data":{"turn":1,"step":11,"message":{"role":"tool","source":{"kind":"tool","callId":"worktree-11"},"toolCallId":"worktree-11","content":[{"type":"text","text":"{\"path\":\"{{cwd}}/.agents/worktrees/doomed\",\"branch\":\"doomed\",\"baseCommit\":\"86e2ed339bd583c54e29aaf0698fb8fb176ddcbb\",\"repositoryRoot\":\"{{cwd}}\",\"created\":true}"}],"isError":false,"id":"{{message:34}}"}},"sourceEventSeqs":[90],"surfaceOp":"append"}
+{"type":"plugin:worktree/created","data":{"path":"{{cwd}}/.agents/worktrees/doomed","branch":"doomed","baseCommit":"370fee1d626bd3103c5846dce49edd0a7433bb59","repositoryRoot":"{{cwd}}"},"ignorable":true}
+{"type":"tool/result","data":{"turn":1,"step":11,"message":{"role":"tool","source":{"kind":"tool","callId":"worktree-11"},"toolCallId":"worktree-11","content":[{"type":"text","text":"{\"path\":\"{{cwd}}/.agents/worktrees/doomed\",\"branch\":\"doomed\",\"baseCommit\":\"370fee1d626bd3103c5846dce49edd0a7433bb59\",\"repositoryRoot\":\"{{cwd}}\",\"created\":true}"}],"isError":false,"id":"{{message:34}}"}},"sourceEventSeqs":[90],"surfaceOp":"append"}
 {"type":"step/end","data":{"turn":1,"step":11}}
 {"type":"agent/inbox/spliced","data":{"target":"next-step","start":0,"removedCount":1,"inserted":[]}}
 {"type":"step/start","data":{"turn":1,"step":12}}

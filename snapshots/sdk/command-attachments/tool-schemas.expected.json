@@ -945,6 +945,109 @@
       }
     },
     {
+      "name": "workflow_plan_generate",
+      "description": "Generate one declarative workflow Plan JSON object for workflow_plan. Return only the Plan object matching the parameter schema: version, name, optional concurrency, nodes, emit. Choose node types from the schema enum and fill the required slots; do not write JavaScript and never include a `script` field. Use `concurrency:\"parallel\"` only when the profile has explicitly enabled parallel with at least two distinct allowed model routes; otherwise omit it or use `\"serial\"`. The registry supplies prompt templates, output schemas, and model routes. The returned Plan is normalized and can be passed unchanged to workflow_plan.\n\nParallel concurrency is unavailable in this profile: omit `concurrency` or use `\"serial\"`.",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "name",
+          "nodes",
+          "emit"
+        ],
+        "properties": {
+          "version": {
+            "type": "integer",
+            "const": 1
+          },
+          "name": {
+            "type": "string"
+          },
+          "concurrency": {
+            "type": "string",
+            "enum": [
+              "serial"
+            ]
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "type",
+                "version"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "llm.text",
+                    "facts.list",
+                    "verdict"
+                  ]
+                },
+                "version": {
+                  "type": "integer",
+                  "const": 1
+                },
+                "slots": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "instruction": {
+                      "type": "string"
+                    },
+                    "topic": {
+                      "type": "string"
+                    },
+                    "facts": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "inputs": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "from",
+                      "as"
+                    ],
+                    "properties": {
+                      "from": {
+                        "type": "string"
+                      },
+                      "as": {
+                        "type": "string",
+                        "enum": [
+                          "instruction",
+                          "topic",
+                          "facts"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "emit": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    {
       "name": "write",
       "description": "Create or fully replace a UTF-8 text file.",
       "parameters": {
