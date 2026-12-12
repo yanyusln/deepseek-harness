@@ -1157,8 +1157,8 @@ const SERVICE_ROLES: ServiceRole[] = [
     title: 'Workflow script engine',
     mode: 'seam',
     implementations: ['workflow-ptc'],
-    consumers: ['tool-workflow', 'tool-ralph'],
-    note: 'One engine per context, as in bash, with no named-provider registry; the general workflow and fixed Ralph consumers start runs whose agent() calls fan out through ctx.subagents.',
+    consumers: ['tool-workflow', 'tool-workflow-plan', 'tool-ralph'],
+    note: 'One engine per context, as in bash, with no named-provider registry; the general workflow, declarative plan and fixed Ralph consumers start runs whose agent() calls fan out through ctx.subagents.',
   },
   {
     key: 'webhookRuntime',

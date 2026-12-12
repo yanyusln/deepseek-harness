@@ -433,6 +433,11 @@
     - id: tool-workflow
       name: '@deepseek-ai/dsh-tool-workflow'
 
+    - id: tool-workflow-plan
+      name: '@deepseek-ai/dsh-tool-workflow-plan'
+      config:
+        toolName: workflow_plan
+
     - id: timeout-policy
       name: '@deepseek-ai/dsh-tool-call-timeout-policy'
 

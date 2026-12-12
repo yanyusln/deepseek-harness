@@ -101,6 +101,22 @@ describe('optional bundles', () => {
   })
   const shipped = ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app'].map(name => bundle(name).patches)
 
+  type PresetRow = { id?: string; name?: string; disabled?: boolean | null; config?: unknown }
+  const presetPluginsOf = (composed: PresetRow[], id: string): PresetRow[] => {
+    const row = composed.find(entry => entry.id === id)
+    if (row === undefined) throw new Error(`missing delivered preset row ${id}`)
+    const flat: PresetRow[] = []
+    // A `cordis:group` row nests its children in its own `config` array.
+    const walk = (rows: PresetRow[]): void => {
+      for (const entry of rows) {
+        flat.push(entry)
+        if (Array.isArray(entry.config)) walk(entry.config as PresetRow[])
+      }
+    }
+    walk((row.config as { plugins: PresetRow[] }).plugins)
+    return flat
+  }
+
   it('ships at least one bundle switched off', () => {
     expect(OPTIONAL_BUNDLES.length).toBeGreaterThan(0)
   })
@@ -267,23 +283,8 @@ describe('optional bundles', () => {
 
   it('keeps the clock and the reminder tools on the presets that declare them', () => {
     const composed = composeEntries(shipped)
-    type PresetRow = { id?: string; name?: string; disabled?: boolean; config?: unknown }
-    const presetPlugins = (id: string): PresetRow[] => {
-      const row = composed.find(entry => entry.id === id)
-      if (row === undefined) throw new Error(`missing delivered preset row ${id}`)
-      const flat: PresetRow[] = []
-      // A `cordis:group` row nests its children in its own `config` array.
-      const walk = (rows: PresetRow[]): void => {
-        for (const entry of rows) {
-          flat.push(entry)
-          if (Array.isArray(entry.config)) walk(entry.config as PresetRow[])
-        }
-      }
-      walk((row.config as { plugins: PresetRow[] }).plugins)
-      return flat
-    }
     for (const id of ['preset-standard', 'preset-cordis', 'preset-ptc']) {
-      const plugins = presetPlugins(id)
+      const plugins = presetPluginsOf(composed, id)
       for (const plugin of [
         { id: 'time-context', name: '@deepseek-ai/dsh-time-context' },
         { id: 'tool-schedule', name: '@deepseek-ai/dsh-tool-schedule' },
@@ -295,12 +296,30 @@ describe('optional bundles', () => {
     }
     for (const id of ['preset-standard', 'preset-cordis', 'preset-ptc']) {
       for (const rowId of ['tool-subagent', 'tool-subagent-fork']) {
-        expect(presetPlugins(id).find(plugin => plugin.id === rowId)?.config).not.toHaveProperty('toolFilter')
+        expect(presetPluginsOf(composed, id).find(plugin => plugin.id === rowId)?.config).not.toHaveProperty('toolFilter')
       }
     }
     // `minimal` declares neither, so it composes no clock reading and no reminder tool.
-    expect(presetPlugins('preset-minimal').some(row => row.name === '@deepseek-ai/dsh-time-context'
+    expect(presetPluginsOf(composed, 'preset-minimal').some(row => row.name === '@deepseek-ai/dsh-time-context'
       || row.name === '@deepseek-ai/dsh-tool-schedule')).toBe(false)
+  })
+
+  it('loads the declarative workflow plan tool in standard and disables it in PTC', () => {
+    const composed = composeEntries(shipped)
+
+    const standard = presetPluginsOf(composed, 'preset-standard').find(row => row.id === 'tool-workflow-plan')
+    expect(standard).toMatchObject({
+      name: '@deepseek-ai/dsh-tool-workflow-plan',
+      config: { toolName: 'workflow_plan' },
+    })
+    expect(standard?.disabled).not.toBe(true)
+
+    const ptc = presetPluginsOf(composed, 'preset-ptc').find(row => row.id === 'tool-workflow-plan')
+    expect(ptc).toMatchObject({
+      name: '@deepseek-ai/dsh-tool-workflow-plan',
+      disabled: true,
+      config: { toolName: 'workflow_plan' },
+    })
   })
 
   it.each(OPTIONAL_BUNDLES)('%s resolves a title, description, and icon in both shipped languages', (name) => {

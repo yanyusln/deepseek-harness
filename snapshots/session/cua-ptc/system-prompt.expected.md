@@ -30,6 +30,8 @@ create_goal may infer goal intent from a direct human request in any language. A
 
 Use the workflow tool ONLY when the user explicitly asks for a workflow or for large multi-agent orchestration: you write a JavaScript script (the tool description documents the exact format) that fans work out across many subagents with phases and structured results. For one or two delegations, prefer plain subagent calls.
 
+Use the workflow_plan tool for serial multi-step work that the user explicitly asks to run as a workflow. Submit a Plan JSON object, never JavaScript or a `script` field; the tool description documents the allowed node types and fields. For one or two delegations, prefer plain subagent calls.
+
 Start independent delegations with `subagent` or `subagent_fork` together in one assistant message and continue useful work while they run. The concurrency limit of all the subagents is 8. When only waiting for their results remains, end your turn instead of sleeping or polling; the next result starts a new turn. Collect the subagent results required to complete the task before giving the user a final answer.
 
 Bash, formatters, code generators, and scripts can overwrite concurrent edits without conflict detection; coordinate their changes explicitly. The agent integrating the work must review the final diff and run relevant tests.
@@ -357,6 +359,34 @@ interface ToolArgsMap {
     /** Run as a background job: return a job id immediately instead of waiting; the return value arrives with the completion notice. */
     run_in_background?: boolean;
   } & Record<string, JsonValue>;
+  /** Run a workflow by submitting a declarative Plan JSON object. Do not write JavaScript and do not submit a `script` field: the tool compiles your Plan into a fixed interpreter. Serial execution is the default; parallel waves are available only when the profile explicitly enables them. Plan fields: - `version`: fixed `1`. - `name`: short workflow name; `description`: optional one-line purpose. - `concurrency`: optional `serial` (default) or `parallel`; `parallel` runs independent nodes wave by wave and still waits for `inputs` dependencies. It requires profile opt-in with at least two distinct allowed model routes. - `nodes`: ordered array; serial mode runs one node at a time in array order. - Each node has `id`, `type`, `version`, optional `slots`, `inputs`, `onError`, `phase`, `label`, `provider`, `model`. - `inputs`: `{ "from": "<earlier node id>", "as": "<template variable>" }`. Only earlier nodes may be referenced. - `onError`: `abort` (default), `skip`, or `retry`. - `emit`: array of node ids to return. Available node types are `facts.list` v1, `verdict` v1 and `llm.text` v1. Prompt templates and output schemas come from the registry; never put raw schemas, prompt templates or code inside a node. Explicit `provider`/`model` routes are rejected unless the tool config allows them. */
+  workflow_plan: {
+    /** The declarative Plan JSON object. Do not submit a JavaScript script. */
+    plan: Record<string, JsonValue>;
+    /** Run as a background job: return a job id immediately instead of waiting; the return value arrives with the completion notice. */
+    run_in_background?: boolean;
+  } & Record<string, JsonValue>;
+  /** Generate one declarative workflow Plan JSON object for workflow_plan. Return only the Plan object matching the parameter schema: version, name, optional concurrency, nodes, emit. Choose node types from the schema enum and fill the required slots; do not write JavaScript and never include a `script` field. Use `concurrency:"parallel"` only when the profile has explicitly enabled parallel with at least two distinct allowed model routes; otherwise omit it or use `"serial"`. The registry supplies prompt templates, output schemas, and model routes. The returned Plan is normalized and can be passed unchanged to workflow_plan. Parallel concurrency is unavailable in this profile: omit `concurrency` or use `"serial"`. */
+  workflow_plan_generate: {
+    version: 1;
+    name: string;
+    concurrency?: "serial";
+    nodes: ({
+      id: string;
+      type: "llm.text" | "facts.list" | "verdict";
+      version: 1;
+      slots?: {
+        instruction?: string;
+        topic?: string;
+        facts?: string;
+      };
+      inputs?: ({
+        from: string;
+        as: "instruction" | "topic" | "facts";
+      })[];
+    })[];
+    emit: string[];
+  };
   /** Create or fully replace a UTF-8 text file. */
   write: {
     /** Path to write, resolved by the filesystem backend. Provide `file_path` before `content` in the arguments. */
@@ -623,6 +653,36 @@ interface ToolOutputMap {
     runId: string;
     agentsStarted: number;
     result: JsonValue;
+  };
+  workflow_plan: {
+    kind: "background";
+    jobId: string;
+    runId: string;
+  } | {
+    kind: "foreground";
+    runId: string;
+    agentsStarted: number;
+    result: JsonValue;
+  };
+  workflow_plan_generate: {
+    version: 1;
+    name: string;
+    concurrency?: "serial";
+    nodes: ({
+      id: string;
+      type: "llm.text" | "facts.list" | "verdict";
+      version: 1;
+      slots?: {
+        instruction?: string;
+        topic?: string;
+        facts?: string;
+      };
+      inputs?: ({
+        from: string;
+        as: "instruction" | "topic" | "facts";
+      })[];
+    })[];
+    emit: string[];
   };
   write: {
     /** Canonical absolute path in the filesystem execution world. */

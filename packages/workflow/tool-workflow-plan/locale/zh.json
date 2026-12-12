@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "声明式工作流工具",
+    "description": "把声明式 Plan JSON 编译为串行工作流。"
+  }
+}

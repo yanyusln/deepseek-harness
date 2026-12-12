@@ -622,6 +622,130 @@
       }
     },
     {
+      "name": "workflow_plan",
+      "description": "Run a workflow by submitting a declarative Plan JSON object. Do not write JavaScript and do not submit a `script` field: the tool compiles your Plan into a fixed interpreter. Serial execution is the default; parallel waves are available only when the profile explicitly enables them.\n\nPlan fields:\n- `version`: fixed `1`.\n- `name`: short workflow name; `description`: optional one-line purpose.\n- `concurrency`: optional `serial` (default) or `parallel`; `parallel` runs independent nodes wave by wave and still waits for `inputs` dependencies. It requires profile opt-in with at least two distinct allowed model routes.\n- `nodes`: ordered array; serial mode runs one node at a time in array order.\n- Each node has `id`, `type`, `version`, optional `slots`, `inputs`, `onError`, `phase`, `label`, `provider`, `model`.\n- `inputs`: `{ \"from\": \"<earlier node id>\", \"as\": \"<template variable>\" }`. Only earlier nodes may be referenced.\n- `onError`: `abort` (default), `skip`, or `retry`.\n- `emit`: array of node ids to return.\n\nAvailable node types are `facts.list` v1, `verdict` v1 and `llm.text` v1. Prompt templates and output schemas come from the registry; never put raw schemas, prompt templates or code inside a node. Explicit `provider`/`model` routes are rejected unless the tool config allows them.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "plan": {
+            "type": "object",
+            "description": "The declarative Plan JSON object. Do not submit a JavaScript script.",
+            "additionalProperties": true
+          },
+          "run_in_background": {
+            "type": "boolean",
+            "description": "Run as a background job: return a job id immediately instead of waiting; the return value arrives with the completion notice."
+          }
+        },
+        "required": [
+          "plan"
+        ]
+      }
+    },
+    {
+      "name": "workflow_plan_generate",
+      "description": "Generate one declarative workflow Plan JSON object for workflow_plan. Return only the Plan object matching the parameter schema: version, name, optional concurrency, nodes, emit. Choose node types from the schema enum and fill the required slots; do not write JavaScript and never include a `script` field. Use `concurrency:\"parallel\"` only when the profile has explicitly enabled parallel with at least two distinct allowed model routes; otherwise omit it or use `\"serial\"`. The registry supplies prompt templates, output schemas, and model routes. The returned Plan is normalized and can be passed unchanged to workflow_plan.\n\nParallel concurrency is unavailable in this profile: omit `concurrency` or use `\"serial\"`.",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "name",
+          "nodes",
+          "emit"
+        ],
+        "properties": {
+          "version": {
+            "type": "integer",
+            "const": 1
+          },
+          "name": {
+            "type": "string"
+          },
+          "concurrency": {
+            "type": "string",
+            "enum": [
+              "serial"
+            ]
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "type",
+                "version"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "llm.text",
+                    "facts.list",
+                    "verdict"
+                  ]
+                },
+                "version": {
+                  "type": "integer",
+                  "const": 1
+                },
+                "slots": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "instruction": {
+                      "type": "string"
+                    },
+                    "topic": {
+                      "type": "string"
+                    },
+                    "facts": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "inputs": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "from",
+                      "as"
+                    ],
+                    "properties": {
+                      "from": {
+                        "type": "string"
+                      },
+                      "as": {
+                        "type": "string",
+                        "enum": [
+                          "instruction",
+                          "topic",
+                          "facts"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "emit": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    {
       "name": "write",
       "description": "Create or fully replace a UTF-8 text file.",
       "parameters": {

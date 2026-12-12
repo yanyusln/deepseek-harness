@@ -5946,6 +5946,202 @@ export interface Config {
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-tool-workflow -->
 
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-tool-workflow-plan -->
+<a id="deepseek-aidsh-tool-workflow-plan"></a>
+
+## `@deepseek-ai/dsh-tool-workflow-plan`
+
+- `inject`: `tools` · `workflowEngine` · `systemPrompt`
+- `source`: [`packages/workflow/tool-workflow-plan/src/index.ts:38`](../packages/workflow/tool-workflow-plan/src/index.ts)
+
+```ts config-catalog
+/** Configure the registered Plan tool, rendered result limit, background calls, and explicit model routes. */
+export interface Config {
+  /** The model-facing tool name to register (default `workflow_plan`). */
+  toolName?: string
+  /** Rendered-result ceiling, in characters: a longer JSON value is truncated with a notice (default 50000). */
+  maxResultChars?: number
+  /** Expose `run_in_background` (default true); disabled calls are also rejected. A background run needs a live `ctx.jobs` registry. */
+  enableRunInBackground?: boolean
+  /** Authorised explicit Plan routes and custom defaults; empty permits only built-in registry defaults. */
+  allowedModels?: Array<{
+    /** Provider id of an explicitly allowed model route. */
+    provider: string
+    /** Model id of an explicitly allowed model route. */
+    model: string
+  }>
+  /** Data-only node templates supplied by the user profile; validated at load, default `[]`. */
+  nodeTemplates?: NodeTemplate[]
+  /** Data-only workflows supplied by the user profile; expanded and compiled at load, default `[]`. */
+  workflowTemplates?: WorkflowTemplate[]
+  /** Declarative custom definitions; defaults are authorised at load and each compilation, default `[]`. */
+  dataNodes?: DataNodeTemplate[]
+  /** Inert package/export descriptors; v1 refuses execution, default `[]`. */
+  codeNodes?: CodeNodeDescriptor[]
+  /** Manual parallel opt-in and wave cap; parallel also needs two distinct allowed routes, default disabled. */
+  parallel?: ParallelConfig
+  /** Optional Team task-board mirror; disabled by default so D6 behavior is unchanged. */
+  teamTasks?: {
+    /** Mirror each Plan node as a Team task and track its lifecycle, default false. */
+    enabled?: boolean
+    /** Write emitted node results back into task descriptions, default true. */
+    writeResults?: boolean
+  }
+}
+
+/**
+ * Reusable node data: identity, registry type, version, default slots, and optional registry-owned
+ * schema id or explicit route. An inline definition may supply a validated declarative prompt and
+ * raw schema; scripts and code paths are never accepted.
+ */
+export interface NodeTemplate {
+  /** Lookup name used by template references. */
+  readonly name: string
+  /** Ready registry node type to apply. */
+  readonly type: string
+  /** Positive integer matching the registry definition version. */
+  readonly version: number
+  /** Default slot values; explicit node slots replace same-named values. */
+  readonly slots: Readonly<Record<string, unknown>>
+  /** Optional registry schema id; omitted entries use the node type's schema. */
+  readonly schema?: OutputSchemaId
+  /** Optional authorised explicit route; omission keeps the registry default. */
+  readonly model?: NodeTemplateRoute
+  /** Optional inline declarative definition matching this template's type/version. */
+  readonly definition?: DataNodeTemplate
+}
+
+/**
+ * Reusable workflow data containing ordered nodes, dependency edges, and result selection.
+ * Scripts, code, and execution functions are not template fields. This type does not validate JSON.
+ */
+export interface WorkflowTemplate {
+  /** Lookup name identifying the workflow template. */
+  readonly name: string
+  /** Nodes in v1 serial execution order; each id is unique within this workflow. */
+  readonly nodes: readonly WorkflowTemplateNode[]
+  /** Bindings from earlier nodes to later nodes; endpoints refer to ids in nodes. */
+  readonly edges: readonly WorkflowTemplateEdge[]
+  /** Node ids whose results are returned, using the same projection as Plan.emit. */
+  readonly emit: readonly string[]
+}
+
+/** User-owned declarative node definition; raw output schemas are validated at registration. */
+export interface DataNodeTemplate {
+  /** Custom type name, distinct from every built-in and planned type. */
+  readonly type: string
+  /** Positive integer definition version. */
+  readonly version: number
+  /** Literal prompt template with ordinary {{variable}} bindings; never executed as code. */
+  readonly promptTemplate: string
+  /** Object-rooted raw JSON Schema within the supported subset. */
+  readonly outputSchema: SchemaObject
+  /** Explicit default provider, authorised by allowedModels. */
+  readonly defaultProvider: string
+  /** Explicit default model, paired with defaultProvider. */
+  readonly defaultModel: string
+  /** Non-empty default display phase. */
+  readonly defaultPhase: string
+  /** Ready definitions may execute; planned definitions remain unavailable. */
+  readonly status: 'ready' | 'planned'
+}
+
+/** Inert implementation metadata; v1 execution rejects every descriptor. */
+export interface CodeNodeDescriptor {
+  /** Custom type name reserved by this descriptor. */
+  readonly type: string
+  /** Positive integer metadata version. */
+  readonly version: number
+  /** Package/export identity, never a file path. */
+  readonly coordinates: CodeNodeCoordinates
+  /** Declared SHA256 fingerprint; metadata comparison never reads code bytes. */
+  readonly checksum: string
+  /** v1 never enables code implementations. */
+  readonly enabled: false
+}
+
+/** Manual opt-in and cap for parallel execution; enabled means VRAM was confirmed by the operator. */
+export interface ParallelConfig {
+  /** Explicit opt-in to parallel waves; the operator confirms VRAM is sufficient for concurrent local models. */
+  readonly enabled?: boolean
+  /** Maximum number of independent nodes in one parallel wave; oversized waves split into consecutive chunks (default 2). */
+  readonly maxNodes?: number
+}
+
+/** Stable identifiers for the registry-owned structured output schemas. */
+export type OutputSchemaId = 'text.v1' | 'items.v1' | 'pick.v1'
+
+/** Optional explicit provider/model route carried by a node template. */
+export interface NodeTemplateRoute {
+  /** Provider id in the tool's explicit route allow-list. */
+  readonly provider: string
+  /** Model id paired with this provider in the allow-list. */
+  readonly model: string
+}
+
+/**
+ * Ordered workflow node with Plan data fields and an optional named node template.
+ * Type/version identify the registry definition, including when a template supplies default slots.
+ * Dependencies are stored only in workflow edges, not in node inputs.
+ */
+export interface WorkflowTemplateNode extends Omit<PlanNode, 'inputs'> {
+  /** Optional NodeTemplate name whose type/version must match this node. */
+  readonly template?: string
+  /** Placeholder markers belong only to editable templates, never configured workflows. */
+  readonly placeholder?: never
+}
+
+/** Bind a source node's output field to a target node; from/as retain Plan input semantics. */
+export interface WorkflowTemplateEdge extends InputBinding {
+  /** Node id receiving the source output field named by as. */
+  readonly to: string
+}
+
+/** Registry-owned JSON Schema object supplied to the workflow agent call. */
+export type SchemaObject = Readonly<Record<string, unknown>>
+
+/** Package/export metadata only; no module is imported or code path read. */
+export interface CodeNodeCoordinates {
+  /** Package name identifying the separately managed implementation. */
+  readonly package: string
+  /** Export name identifying the implementation within that package. */
+  readonly export: string
+}
+
+/** One ordered plan node, with data slots, dependencies, failure policy, and optional explicit model route. */
+export interface PlanNode {
+  /** Unique non-empty node id within the Plan. */
+  readonly id: string
+  /** Registry node type name to resolve. */
+  readonly type: string
+  /** Registry definition version to resolve during compilation. */
+  readonly version: number
+  /** Explicit prompt data; omitted slots use an empty map. */
+  readonly slots?: Readonly<Record<string, unknown>>
+  /** Bindings from earlier node outputs; omitted inputs use an empty list. */
+  readonly inputs?: readonly InputBinding[]
+  /** Ordinary child-failure policy; omission uses abort. */
+  readonly onError?: 'abort' | 'skip' | 'retry'
+  /** Optional display phase overriding the registry default. */
+  readonly phase?: string
+  /** Optional display label for this node. */
+  readonly label?: string
+  /** Explicit provider id; requires a paired model and an authorised route. */
+  readonly provider?: string
+  /** Explicit model id; requires a paired provider and an authorised route. */
+  readonly model?: string
+}
+
+/** Bind an earlier node's output field to the same-named template variable. */
+export interface InputBinding {
+  /** Earlier node id supplying the output field. */
+  readonly from: string
+  /** Source output field and same-named prompt variable to bind. */
+  readonly as: string
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-tool-workflow-plan -->
+
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-tool-workspace-dependencies -->
 <a id="deepseek-aidsh-tool-workspace-dependencies"></a>
 

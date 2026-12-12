@@ -1,0 +1,272 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`tool registration and lifecycle > pins the configured generator schema, description and expanded Plan result 1`] = `
+{
+  "content": [
+    {
+      "text": "{
+  "version": 1,
+  "name": "facts-pick-summary",
+  "nodes": [
+    {
+      "id": "facts",
+      "type": "facts.list",
+      "version": 1,
+      "slots": {
+        "topic": "seven"
+      },
+      "inputs": []
+    },
+    {
+      "id": "pick",
+      "type": "verdict",
+      "version": 1,
+      "onError": "abort",
+      "label": "Choose one",
+      "inputs": [
+        {
+          "from": "facts",
+          "as": "facts"
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "type": "llm.text",
+      "version": 1,
+      "slots": {
+        "instruction": "Summarize briefly."
+      },
+      "inputs": []
+    }
+  ],
+  "emit": [
+    "summary"
+  ]
+}",
+      "type": "text",
+    },
+  ],
+  "description": "Generate one declarative workflow Plan JSON object for workflow_plan. Return only the Plan object matching the parameter schema: version, name, optional concurrency, nodes, emit. Choose node types from the schema enum and fill the required slots; do not write JavaScript and never include a \`script\` field. Use \`concurrency:"parallel"\` only when the profile has explicitly enabled parallel with at least two distinct allowed model routes; otherwise omit it or use \`"serial"\`. The registry supplies prompt templates, output schemas, and model routes. The returned Plan is normalized and can be passed unchanged to workflow_plan.
+
+Available workflow templates: ["facts-pick-summary"]. Select one by submitting only {"template":"<name>"}; the tool expands it into a v1 Plan and checks it through the same compiler. Submit a complete Plan when choosing no template; do not combine the two forms.
+
+Parallel concurrency is unavailable in this profile: omit \`concurrency\` or use \`"serial"\`.",
+  "output": {
+    "additionalProperties": false,
+    "properties": {
+      "concurrency": {
+        "enum": [
+          "serial",
+        ],
+        "type": "string",
+      },
+      "emit": {
+        "items": {
+          "type": "string",
+        },
+        "type": "array",
+      },
+      "name": {
+        "type": "string",
+      },
+      "nodes": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+            },
+            "inputs": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "as": {
+                    "type": "string",
+                  },
+                  "from": {
+                    "type": "string",
+                  },
+                },
+                "required": [
+                  "from",
+                  "as",
+                ],
+                "type": "object",
+              },
+              "type": "array",
+            },
+            "label": {
+              "type": "string",
+            },
+            "model": {
+              "type": "string",
+            },
+            "onError": {
+              "enum": [
+                "abort",
+                "skip",
+                "retry",
+              ],
+              "type": "string",
+            },
+            "phase": {
+              "type": "string",
+            },
+            "provider": {
+              "type": "string",
+            },
+            "slots": {
+              "additionalProperties": true,
+              "type": "object",
+            },
+            "type": {
+              "type": "string",
+            },
+            "version": {
+              "type": "integer",
+            },
+          },
+          "required": [
+            "id",
+            "type",
+            "version",
+          ],
+          "type": "object",
+        },
+        "type": "array",
+      },
+      "version": {
+        "const": 1,
+        "type": "integer",
+      },
+    },
+    "required": [
+      "version",
+      "name",
+      "nodes",
+      "emit",
+    ],
+    "type": "object",
+  },
+  "parameters": {
+    "oneOf": [
+      {
+        "additionalProperties": false,
+        "properties": {
+          "concurrency": {
+            "enum": [
+              "serial",
+            ],
+            "type": "string",
+          },
+          "emit": {
+            "items": {
+              "type": "string",
+            },
+            "type": "array",
+          },
+          "name": {
+            "type": "string",
+          },
+          "nodes": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                },
+                "inputs": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "as": {
+                        "enum": [
+                          "instruction",
+                          "topic",
+                          "facts",
+                        ],
+                        "type": "string",
+                      },
+                      "from": {
+                        "type": "string",
+                      },
+                    },
+                    "required": [
+                      "from",
+                      "as",
+                    ],
+                    "type": "object",
+                  },
+                  "type": "array",
+                },
+                "slots": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "facts": {
+                      "type": "string",
+                    },
+                    "instruction": {
+                      "type": "string",
+                    },
+                    "topic": {
+                      "type": "string",
+                    },
+                  },
+                  "type": "object",
+                },
+                "type": {
+                  "enum": [
+                    "llm.text",
+                    "facts.list",
+                    "verdict",
+                  ],
+                  "type": "string",
+                },
+                "version": {
+                  "const": 1,
+                  "type": "integer",
+                },
+              },
+              "required": [
+                "id",
+                "type",
+                "version",
+              ],
+              "type": "object",
+            },
+            "type": "array",
+          },
+          "version": {
+            "const": 1,
+            "type": "integer",
+          },
+        },
+        "required": [
+          "version",
+          "name",
+          "nodes",
+          "emit",
+        ],
+        "type": "object",
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "template": {
+            "enum": [
+              "facts-pick-summary",
+            ],
+            "type": "string",
+          },
+        },
+        "required": [
+          "template",
+        ],
+        "type": "object",
+      },
+    ],
+    "type": "object",
+  },
+}
+`;

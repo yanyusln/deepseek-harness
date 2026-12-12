@@ -14,6 +14,8 @@ create_goal may infer goal intent from a direct human request in any language. A
 
 Use the workflow tool ONLY when the user explicitly asks for a workflow or for large multi-agent orchestration: you write a JavaScript script (the tool description documents the exact format) that fans work out across many subagents with phases and structured results. For one or two delegations, prefer plain subagent calls.
 
+Use the workflow_plan tool for serial multi-step work that the user explicitly asks to run as a workflow. Submit a Plan JSON object, never JavaScript or a `script` field; the tool description documents the allowed node types and fields. For one or two delegations, prefer plain subagent calls.
+
 <!-- system/message change 1 -->
 
 Agent Teams is available in this session.

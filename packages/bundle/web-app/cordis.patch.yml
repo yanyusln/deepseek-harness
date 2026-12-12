@@ -681,6 +681,9 @@
 - id: tool-workflow
   disabled: true
 
+- id: tool-workflow-plan
+  disabled: true
+
 - id: agent-instructions
   disabled: true
 

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "tool-workflow-plan",
+    "description": "Compile a declarative Plan JSON into a serial workflow."
+  }
+}

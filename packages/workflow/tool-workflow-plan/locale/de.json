@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "deklarativer Workflow-Plan",
+    "description": "Kompiliert ein deklaratives Plan-JSON in einen sequenziellen Workflow."
+  }
+}
